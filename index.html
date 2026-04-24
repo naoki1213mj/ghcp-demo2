@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>建設業務管理システム</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== Header ===== -->
+  <header>
+    <button class="menu-toggle" id="menu-toggle" aria-label="メニュー">☰</button>
+    <div class="logo"><span>🏗️</span> 建設業務管理システム</div>
+    <div class="subtitle">Construction Work Management</div>
+    <div class="spacer"></div>
+    <div class="today" id="header-today"></div>
+  </header>
+
+  <!-- ===== Sidebar ===== -->
+  <aside id="sidebar">
+    <nav>
+      <a href="#" data-section="dashboard">
+        <span class="icon">📊</span> ダッシュボード
+      </a>
+      <a href="#" data-section="projects">
+        <span class="icon">📋</span> プロジェクト管理
+      </a>
+      <a href="#" data-section="workers">
+        <span class="icon">👷</span> 作業員管理
+      </a>
+      <a href="#" data-section="daily-report">
+        <span class="icon">📝</span> 日報管理
+      </a>
+      <a href="#" data-section="safety">
+        <span class="icon">⛑️</span> 安全点検
+      </a>
+    </nav>
+    <div class="sidebar-footer">© 2025 建設業務管理システム</div>
+  </aside>
+
+  <!-- ===== Main ===== -->
+  <main id="main">
+
+    <!-- ===== Dashboard ===== -->
+    <section class="section" id="dashboard">
+      <div class="section-title"><span class="icon">📊</span> ダッシュボード</div>
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-label">進行中プロジェクト</div>
+          <div class="kpi-value" id="kpi-active">0</div>
+          <div class="kpi-sub">件</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">完了プロジェクト</div>
+          <div class="kpi-value" id="kpi-done">0</div>
+          <div class="kpi-sub">件</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">本日の日報</div>
+          <div class="kpi-value" id="kpi-reports">0</div>
+          <div class="kpi-sub">件</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">本日の安全点検</div>
+          <div class="kpi-value" id="kpi-safety">0</div>
+          <div class="kpi-sub">件 (異常なし)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <strong>📋 最近のプロジェクト</strong>
+          <a href="#" onclick="navigate('projects')" class="btn btn-outline btn-sm">一覧へ</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>プロジェクト名</th>
+                <th>発注者</th>
+                <th>完了予定日</th>
+                <th>ステータス</th>
+                <th>進捗</th>
+              </tr>
+            </thead>
+            <tbody id="dash-projects">
+              <tr><td colspan="5" style="text-align:center;color:#999;padding:20px">データなし</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Projects ===== -->
+    <section class="section" id="projects">
+      <div class="section-title"><span class="icon">📋</span> プロジェクト管理</div>
+      <div style="margin-bottom:14px">
+        <button class="btn btn-primary" onclick="openAddProject()">＋ 新規登録</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>プロジェクト名</th>
+                <th>発注者</th>
+                <th>現場所在地</th>
+                <th>工期</th>
+                <th>ステータス</th>
+                <th>進捗</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="projects-tbody">
+              <tr><td colspan="7" style="text-align:center;color:#999;padding:20px">プロジェクトがありません</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Workers ===== -->
+    <section class="section" id="workers">
+      <div class="section-title"><span class="icon">👷</span> 作業員管理</div>
+      <div style="margin-bottom:14px">
+        <button class="btn btn-primary" onclick="openAddWorker()">＋ 新規登録</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>氏名</th>
+                <th>職種</th>
+                <th>保有資格</th>
+                <th>連絡先</th>
+                <th>ステータス</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="workers-tbody">
+              <tr><td colspan="6" style="text-align:center;color:#999;padding:20px">作業員が登録されていません</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Daily Report ===== -->
+    <section class="section" id="daily-report">
+      <div class="section-title"><span class="icon">📝</span> 日報管理</div>
+      <div style="margin-bottom:14px">
+        <button class="btn btn-primary" onclick="openAddReport()">＋ 日報作成</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>日付</th>
+                <th>プロジェクト</th>
+                <th>作成者</th>
+                <th>天気</th>
+                <th>作業員数</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="report-tbody">
+              <tr><td colspan="6" style="text-align:center;color:#999;padding:20px">日報がありません</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Safety ===== -->
+    <section class="section" id="safety">
+      <div class="section-title"><span class="icon">⛑️</span> 安全点検</div>
+      <div style="margin-bottom:14px">
+        <button class="btn btn-primary" onclick="openSafetyCheck()">＋ 点検実施</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>日付</th>
+                <th>プロジェクト</th>
+                <th>点検者</th>
+                <th>結果</th>
+                <th>課題・特記事項</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="safety-tbody">
+              <tr><td colspan="6" style="text-align:center;color:#999;padding:20px">点検記録がありません</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main><!-- /main -->
+</div><!-- /app -->
+
+<!-- ===== Modals ===== -->
+
+<!-- Project Modal -->
+<div class="modal-overlay" id="project-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span id="project-modal-title">プロジェクト登録</span>
+      <button class="close-btn" onclick="closeModal('project-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="project-form" onsubmit="return false">
+        <div class="form-row">
+          <div class="form-group" style="grid-column:1/-1">
+            <label>プロジェクト名 <span style="color:red">*</span></label>
+            <input type="text" id="p-name" placeholder="例：〇〇ビル建設工事" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>発注者</label>
+            <input type="text" id="p-client" placeholder="例：株式会社〇〇" />
+          </div>
+          <div class="form-group">
+            <label>現場所在地</label>
+            <input type="text" id="p-location" placeholder="例：東京都渋谷区" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>着工日</label>
+            <input type="date" id="p-start" />
+          </div>
+          <div class="form-group">
+            <label>完了予定日</label>
+            <input type="date" id="p-end" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>ステータス</label>
+            <select id="p-status">
+              <option value="pending">未着手</option>
+              <option value="active">進行中</option>
+              <option value="paused">中断</option>
+              <option value="done">完了</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>進捗 (%)</label>
+            <input type="number" id="p-progress" min="0" max="100" value="0" />
+          </div>
+          <div class="form-group">
+            <label>請負金額 (万円)</label>
+            <input type="number" id="p-budget" min="0" placeholder="例：5000" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="grid-column:1/-1">
+            <label>備考</label>
+            <textarea id="p-note" placeholder="特記事項など"></textarea>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('project-modal')">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveProject()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Worker Modal -->
+<div class="modal-overlay" id="worker-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span id="worker-modal-title">作業員登録</span>
+      <button class="close-btn" onclick="closeModal('worker-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="worker-form" onsubmit="return false">
+        <div class="form-row">
+          <div class="form-group">
+            <label>氏名 <span style="color:red">*</span></label>
+            <input type="text" id="w-name" placeholder="例：山田 太郎" />
+          </div>
+          <div class="form-group">
+            <label>職種</label>
+            <input type="text" id="w-role" placeholder="例：鉄筋工" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>保有資格・スキル</label>
+            <input type="text" id="w-skill" placeholder="例：玉掛け、フォークリフト" />
+          </div>
+          <div class="form-group">
+            <label>連絡先</label>
+            <input type="tel" id="w-phone" placeholder="例：090-0000-0000" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>ステータス</label>
+            <select id="w-status">
+              <option value="active">稼働中</option>
+              <option value="off">休暇中</option>
+              <option value="retired">退職</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="grid-column:1/-1">
+            <label>備考</label>
+            <textarea id="w-note" placeholder="特記事項など"></textarea>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('worker-modal')">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveWorker()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Report Modal -->
+<div class="modal-overlay" id="report-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span id="report-modal-title">日報作成</span>
+      <button class="close-btn" onclick="closeModal('report-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="report-form" onsubmit="return false">
+        <div class="form-row">
+          <div class="form-group">
+            <label>日付 <span style="color:red">*</span></label>
+            <input type="date" id="r-date" />
+          </div>
+          <div class="form-group">
+            <label>プロジェクト <span style="color:red">*</span></label>
+            <select id="r-project"><option value="">選択してください</option></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>作成者</label>
+            <input type="text" id="r-author" placeholder="例：鈴木 一郎" />
+          </div>
+          <div class="form-group">
+            <label>天気</label>
+            <select id="r-weather">
+              <option value="晴れ">☀️ 晴れ</option>
+              <option value="曇り">☁️ 曇り</option>
+              <option value="雨">🌧️ 雨</option>
+              <option value="雪">❄️ 雪</option>
+              <option value="強風">💨 強風</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>作業員数 (名)</label>
+            <input type="number" id="r-workers" min="0" placeholder="0" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="grid-column:1/-1">
+            <label>本日の作業内容</label>
+            <textarea id="r-work" placeholder="実施した作業内容を記入してください"></textarea>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="grid-column:1/-1">
+            <label>問題・課題</label>
+            <textarea id="r-issues" placeholder="発生した問題や課題を記入してください（なければ「なし」）"></textarea>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="grid-column:1/-1">
+            <label>明日の作業予定</label>
+            <textarea id="r-tomorrow" placeholder="明日予定している作業を記入してください"></textarea>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('report-modal')">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveReport()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Report View Modal -->
+<div class="modal-overlay" id="view-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span>日報詳細</span>
+      <button class="close-btn" onclick="closeModal('view-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="view-content"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('view-modal')">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- Safety Modal -->
+<div class="modal-overlay" id="safety-modal">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-header">
+      <span id="safety-modal-title">安全点検チェックリスト</span>
+      <button class="close-btn" onclick="closeModal('safety-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="safety-form" onsubmit="return false">
+        <div class="form-row">
+          <div class="form-group">
+            <label>日付 <span style="color:red">*</span></label>
+            <input type="date" id="s-date" />
+          </div>
+          <div class="form-group">
+            <label>プロジェクト <span style="color:red">*</span></label>
+            <select id="s-project"><option value="">選択してください</option></select>
+          </div>
+          <div class="form-group">
+            <label>点検者 <span style="color:red">*</span></label>
+            <input type="text" id="s-inspector" placeholder="例：田中 健" />
+          </div>
+        </div>
+        <div style="margin:8px 0 4px;font-size:.85rem;font-weight:600;color:#6b7a8d">チェック項目</div>
+        <div id="safety-checklist"></div>
+        <div class="form-row" style="margin-top:12px">
+          <div class="form-group" style="grid-column:1/-1">
+            <label>課題・特記事項</label>
+            <textarea id="s-issues" placeholder="問題点や特記事項があれば記入してください"></textarea>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('safety-modal')">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveSafety()">記録を保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
